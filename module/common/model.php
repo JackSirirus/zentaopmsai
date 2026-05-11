@@ -1225,6 +1225,37 @@ eof;
             if(!empty($this->app->user->modifyPassword) and (!isset($openMethods[$module]) or !in_array($method, $openMethods[$module]))) return helper::header('location', helper::createLink('my', 'changePassword'));
             if(!$this->loadModel('user')->isLogon() and $this->server->php_auth_user) $this->user->identifyByPhpAuth();
             if(!$this->loadModel('user')->isLogon() and $this->cookie->za) $this->user->identifyByCookie();
+
+            /* Check if the session has timed out. If so, destroy the session and redirect to the login page. */
+            if(!empty($this->config->sessionTimeout) && $this->session->user && $this->session->user->account != 'guest')
+            {
+                $lastActivity = (int)$this->session->lastActivity;
+                $now          = time();
+                if($lastActivity && ($now - $lastActivity) > $this->config->sessionTimeout)
+                {
+                    $user = $this->session->user;
+                    $this->loadModel('user')->cleanLocked($user->account);
+                    $this->session->destroy();
+                    $this->app->user = null;
+                    helper::setcookie('za', '', time() - 3600);
+                    helper::setcookie('zp', '', time() - 3600);
+
+                    /* Return JSON for AJAX/API requests instead of HTTP redirect. */
+                    if(helper::isAjaxRequest())
+                    {
+                        helper::end(json_encode(array('result' => false, 'message' => $this->lang->error->loginTimeout)));
+                    }
+
+                    $url  = helper::createLink('user', 'login');
+                    $uri  = $this->app->getURI(true);
+                    $http = (isset($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') ? 'https://' : 'http://';
+                    $host = $_SERVER['HTTP_HOST'];
+                    helper::header('location', "{$url}?referer=" . helper::safe64Encode("{$http}{$host}{$uri}"));
+                    helper::end();
+                }
+                $this->session->set('lastActivity', $now);
+            }
+
             if($this->isOpenMethod($module, $method)) return true;
 
             if(isset($this->app->user))

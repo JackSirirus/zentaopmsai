@@ -187,6 +187,9 @@ class userZen extends user
         $passwordStrength = $viewType == 'json' ? 1 : (int)$this->post->passwordStrength;
         $user             = $this->user->identify($account, $password, $passwordStrength);
 
+        /* If the user is locked due to inactivity, return the lock message. */
+        if(!empty($user->inactiveLocked)) return $this->responseForLocked($viewType);
+
         /* 登录失败返回错误信息。*/
         /* Return error message if login failed. */
         if(!$user) return $this->responseForLoginfail($viewType, $account);

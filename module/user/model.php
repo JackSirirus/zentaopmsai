@@ -835,7 +835,7 @@ class userModel extends model
         if($user->originalPassword != md5($this->app->user->password . $this->session->rand)) dao::$errors['originalPassword'][] = $this->lang->user->error->originalPassword;
         if(dao::isError()) return false;
 
-        $this->dao->update(TABLE_USER)->set('password')->eq($user->password)->where('id')->eq($this->app->user->id)->exec();
+        $this->dao->update(TABLE_USER)->set('password')->eq($user->password)->set('passwordChanged')->eq(helper::now())->where('id')->eq($this->app->user->id)->exec();
         if(dao::isError()) return false;
 
         $this->userTao->deleteImUserDevice($this->app->user->id);
@@ -869,7 +869,7 @@ class userModel extends model
 
         $this->checkPassword($user);
 
-        $this->dao->update(TABLE_USER)->set('password')->eq($user->password)->where('account')->eq($user->account)->exec();
+        $this->dao->update(TABLE_USER)->set('password')->eq($user->password)->set('passwordChanged')->eq(helper::now())->where('account')->eq($user->account)->exec();
 
         return !dao::isError();
     }
@@ -891,6 +891,18 @@ class userModel extends model
 
         $user = $this->identifyUser($account, $password);
         if(!$user) return false;
+
+        /* If inactive lockout is enabled, check if the user's last login time exceeds the threshold. */
+        if(!empty($this->config->safe->inactiveLockDays) && $user->last && $user->last != '0000-00-00 00:00:00')
+        {
+            $inactiveTime = strtotime($user->last) + $this->config->safe->inactiveLockDays * 86400;
+            if(time() > $inactiveTime)
+            {
+                $this->dao->update(TABLE_USER)->set('locked')->eq(helper::now())->where('account')->eq($account)->exec();
+                $user->inactiveLocked = true;
+                return $user;
+            }
+        }
 
         $ip   = helper::getRemoteIp();
         $last = helper::now();
@@ -993,6 +1005,22 @@ class userModel extends model
             {
                 $user->modifyPasswordReason = 'passwordStrengthWeak';
                 return $user;
+            }
+        }
+
+        /* If password expiration detection is enabled, check if password has expired. */
+        if(!empty($this->config->safe->passwordExpireDays) && $this->app->moduleName == 'user' && $this->app->methodName == 'login')
+        {
+            $passwordChanged = $user->passwordChanged ? $user->passwordChanged : (isset($user->join) ? $user->join : '');
+            if($passwordChanged && $passwordChanged != '0000-00-00 00:00:00')
+            {
+                $expireTime = strtotime($passwordChanged) + $this->config->safe->passwordExpireDays * 86400;
+                if(time() > $expireTime)
+                {
+                    $user->modifyPassword       = true;
+                    $user->modifyPasswordReason = 'passwordExpired';
+                    return $user;
+                }
             }
         }
 

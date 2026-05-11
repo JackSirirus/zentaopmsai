@@ -4,6 +4,8 @@ $config->admin->log->saveDays = 30;
 
 if(!isset($config->safe))       $config->safe = new stdclass();
 if(!isset($config->safe->weak)) $config->safe->weak = '123456,password,12345,12345678,qwerty,123456789,1234,1234567,abc123,111111,123123';
+if(!isset($config->safe->passwordExpireDays)) $config->safe->passwordExpireDays = 0;
+if(!isset($config->safe->inactiveLockDays))   $config->safe->inactiveLockDays = 0;
 
 $config->admin->menuGroup['system']        = array('custom|mode', 'backup', 'cron', 'action|trash', 'admin|xuanxuan', 'setting|xuanxuan', 'admin|license', 'admin|checkweak', 'admin|resetpwdsetting', 'admin|safe', 'cache|setting', 'custom|timezone', 'search|buildindex', 'admin|tableengine', 'admin|metriclib', 'ldap', 'custom|libreoffice', 'conference', 'watermark', 'client', 'system|browsebackup', 'system|restorebackup');
 $config->admin->menuGroup['company']       = array('dept', 'company', 'user', 'group', 'tutorial');

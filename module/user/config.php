@@ -35,3 +35,5 @@ $config->user->defaultFields['bug']       = array('id', 'title', 'severity', 'pr
 $config->user->defaultFields['testtask']  = array('id', 'name', 'pri', 'executionName', 'buildName', 'begin', 'end', 'status');
 $config->user->defaultFields['testcase']  = array('id', 'title', 'pri', 'type', 'status', 'openedBy', 'lastRunner', 'lastRunDate', 'lastRunResult');
 $config->user->defaultFields['execution'] = array('id', 'name', 'status', 'role', 'begin', 'end', 'join', 'hours');
+
+$config->sessionTimeout = 0;

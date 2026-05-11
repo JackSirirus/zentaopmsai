@@ -173,7 +173,11 @@ $lang->admin->safe->resetPWDList[0] = 'Disable';
 $lang->admin->safe->noticeMode     = 'The system checks password strength when creating users, editing users, or changing passwords.';
 $lang->admin->safe->noticeWeakMode = 'The system checks password strength during login, user creation, user editing, and password changes.';
 $lang->admin->safe->noticeStrong   = 'Security increases with password length, the use of uppercase letters, numbers, and special symbols, and fewer repeated characters.';
-$lang->admin->safe->noticeGd       = 'The system detected that the GD module is not installed or FreeType support is not enabled on your server. CAPTCHA functionality is currently unavailable. Please install the necessary dependencies.';
+$lang->admin->safe->noticeGd              = 'The system detected that the GD module is not installed or FreeType support is not enabled on your server. CAPTCHA functionality is currently unavailable. Please install the necessary dependencies.';
+$lang->admin->safe->passwordExpireDays    = 'Password Expiry (Days)';
+$lang->admin->safe->expireDaysPlaceholder = '0=Never expire, recommend 90';
+$lang->admin->safe->inactiveLockDays      = 'Inactive Lock (Days)';
+$lang->admin->safe->lockDaysPlaceholder   = '0=Disabled, recommend 90';
 
 $lang->admin->menuSetting['system']['name']        = 'System';
 $lang->admin->menuSetting['system']['desc']        = 'Configure system components such as backups, chat, and security settings.';

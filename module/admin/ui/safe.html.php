@@ -202,9 +202,35 @@ div
                             'help'
                         ),
                         $lang->admin->safe->noticeGd,
-                        formHidden('loginCaptcha', isset($config->safe->loginCaptcha) ? $config->safe->loginCaptcha : 0)
-                    ) : null
-                )
+                    formHidden('loginCaptcha', isset($config->safe->loginCaptcha) ? $config->safe->loginCaptcha : 0)
+                ) : null
+            )
+        )
+    ),
+        formRow
+        (
+            formGroup
+            (
+                set::label($lang->admin->safe->passwordExpireDays),
+                set::name('passwordExpireDays'),
+                set::control('input'),
+                set::type('number'),
+                set::min('0'),
+                set::placeholder($lang->admin->safe->expireDaysPlaceholder),
+                set::value(isset($config->safe->passwordExpireDays) ? $config->safe->passwordExpireDays : 0)
+            )
+        ),
+        formRow
+        (
+            formGroup
+            (
+                set::label($lang->admin->safe->inactiveLockDays),
+                set::name('inactiveLockDays'),
+                set::control('input'),
+                set::type('number'),
+                set::min('0'),
+                set::placeholder($lang->admin->safe->lockDaysPlaceholder),
+                set::value(isset($config->safe->inactiveLockDays) ? $config->safe->inactiveLockDays : 0)
             )
         )
     )
